@@ -130,17 +130,33 @@ func (s *Service) Pages(filter Filter, size int) ([]Page, error) {
 			end = len(items)
 		}
 
-		body := items[start:end]
+		// Copy the body onto its own slice. Find hands out one shared view of
+		// the catalogue, so appending the promo slot to a reslice of it would
+		// write back into the array and clobber the first item of the next page.
+		body := make([]model.Product, end-start)
+		copy(body, items[start:end])
 
 		page := Page{Index: len(pages) + 1}
-		if hasPromo {
-			body = append(body, promo)
+		// Hang the promo slot at the end, unless the page already lists the
+		// promo model in its body: a page never shows the same model twice.
+		if hasPromo && !bodyLists(body, promo.ID) {
 			page.PromoID = promo.ID
+			body = append(body, promo)
 		}
 		page.Products = body
 		pages = append(pages, page)
 	}
 	return pages, nil
+}
+
+// bodyLists reports whether the page body already holds the model id.
+func bodyLists(body []model.Product, id string) bool {
+	for _, product := range body {
+		if product.ID == id {
+			return true
+		}
+	}
+	return false
 }
 
 // Page returns one page of a catalogue listing.
