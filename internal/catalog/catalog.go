@@ -130,10 +130,11 @@ func (s *Service) Pages(filter Filter, size int) ([]Page, error) {
 			end = len(items)
 		}
 
-		body := items[start:end]
+		body := make([]model.Product, 0, end-start+1)
+		body = append(body, items[start:end]...)
 
 		page := Page{Index: len(pages) + 1}
-		if hasPromo {
+		if hasPromo && !holds(body, promo.ID) {
 			body = append(body, promo)
 			page.PromoID = promo.ID
 		}
@@ -165,6 +166,16 @@ func (s *Service) promo() (model.Product, bool) {
 		return model.Product{}, false
 	}
 	return product, true
+}
+
+// holds reports whether the list already shows a model.
+func holds(products []model.Product, id string) bool {
+	for _, product := range products {
+		if product.ID == id {
+			return true
+		}
+	}
+	return false
 }
 
 // BrandRow is one brand with the size of its catalogue.
