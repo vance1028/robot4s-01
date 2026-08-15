@@ -1,0 +1,9 @@
+.git
+.gitignore
+.gitattributes
+Dockerfile
+.dockerignore
+robot4s
+robot4s.exe
+*.out
+*.test
